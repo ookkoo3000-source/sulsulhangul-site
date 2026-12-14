@@ -65,8 +65,11 @@
         alert('접수 중 문제가 생겼어요. 010-2068-5776으로 전화나 문자 주시면 바로 도와드릴게요.');
       }
     }
+    // 접수 서버 응답이 느릴 수 있어 요청을 보낸 뒤 바로 완료 창을 띄우고, 실패하면 전화·문자 안내로 대체
+    var shown = false;
+    setTimeout(function(){ if(!shown){ shown = true; modal.classList.add('show'); f.reset(); btn.disabled = false; btn.textContent = label; } }, 1500);
     fetch(FORM_URL, {
-      method: 'POST',
+      method: 'POST', keepalive: true,
       headers: {'Content-Type':'application/json','Accept':'application/json'},
       body: JSON.stringify({
         _subject: '[술술한글] 무료 체험 신청 - ' + age,
@@ -76,8 +79,8 @@
         '신청 페이지': location.href
       })
     }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return r.ok && String(j.success) !== 'false'; }); })
-      .then(function(ok){ if (ok) { modal.classList.add('show'); f.reset(); } else { smsFallback(); } })
-      .catch(smsFallback)
+      .then(function(ok){ if (ok) { if(!shown){ shown = true; modal.classList.add('show'); f.reset(); } } else { modal.classList.remove('show'); smsFallback(); } })
+      .catch(function(){ modal.classList.remove('show'); smsFallback(); })
       .then(function(){ btn.disabled = false; btn.textContent = label; });
   });
   document.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click', function(){ modal.classList.remove('show'); }); });
