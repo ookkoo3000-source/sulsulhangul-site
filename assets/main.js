@@ -42,16 +42,20 @@
   var modal = document.getElementById('done');
   if (f) f.addEventListener('submit', function(ev){
     ev.preventDefault();
+    var cname = f.cname.value.trim();
+    var addr = f.addr.value.trim();
     var tel = f.tel.value.replace(/[^0-9+]/g,'');
     var age = (f.querySelector('input[name=age]:checked')||{}).value;
     var time = (f.querySelector('input[name=time]:checked')||{}).value || '상관없음';
     var ok = true;
     function showErr(id, on){ var e=document.getElementById(id); if(e) e.style.display = on ? 'block':'none'; if(on) ok=false; }
+    showErr('e-cname', cname.length < 2);
+    showErr('e-addr', addr.length < 2);
     showErr('e-tel', !(/^01[0-9]{8,9}$/.test(tel) || /^\+?[0-9]{8,15}$/.test(tel) && !/^01/.test(tel)));
     showErr('e-age', !age);
     showErr('e-agree', !f.agree.checked);
     if (!ok) return;
-    var msg = '[한글 화상수업 무료체험 신청]\n연락처: ' + tel + '\n아이 나이: ' + age + '\n희망 시간: ' + time + (f.memo.value ? '\n고민: ' + f.memo.value : '');
+    var msg = '[한글 화상수업 무료체험 신청]\n아이 이름: ' + cname + '\n전화번호: ' + tel + '\n사는 곳: ' + addr + '\n아이 나이: ' + age + '\n희망 시간: ' + time + (f.memo.value ? '\n고민: ' + f.memo.value : '');
     var src = ''; try{ src = sessionStorage.getItem('utm_source') || ''; }catch(e){}
     if (src) msg += '\n유입: ' + src;
     var btn = f.querySelector('button[type=submit]'); var label = btn.textContent;
@@ -72,9 +76,9 @@
       method: 'POST', keepalive: true,
       headers: {'Content-Type':'application/json','Accept':'application/json'},
       body: JSON.stringify({
-        _subject: '[술술한글] 무료 체험 신청 - ' + age,
+        _subject: '[술술한글] 무료 체험 신청 - ' + cname + ' (' + age + ', ' + addr + ')',
         _template: 'table', _captcha: 'false',
-        '연락처': tel, '아이 나이': age, '희망 시간': time,
+        '아이 이름': cname, '부모님 전화번호': tel, '사는 곳': addr, '아이 나이': age, '희망 시간': time,
         '고민': f.memo.value || '-', '유입': src || '직접',
         '신청 페이지': location.href
       })
